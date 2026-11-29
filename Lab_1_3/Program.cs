@@ -1,45 +1,50 @@
 ﻿namespace Lab_1_3
 {
+    class Sync
+    {
+        public double x = 1;
+        public bool phase = true;
+
+    }
+
     internal class Program
     {
-        private static double value = 1;
-        private static readonly SemaphoreSlim cosSemaphore = new(1);
-        private static readonly SemaphoreSlim acosSemaphore = new(0);
-
         static void Main(string[] args)
         {
-            var allThreads = new List<Thread>();
-
-            allThreads.AddRange(CreateThreads(Math.Cos, cosSemaphore, acosSemaphore));
-            allThreads.AddRange(CreateThreads(Math.Acos, acosSemaphore, cosSemaphore));
-
-            foreach (var thread in allThreads) thread.Start();
-            foreach (var thread in allThreads) thread.Join();
-        }
-
-        private static List<Thread> CreateThreads(Func<double, double> math, SemaphoreSlim semaphore1, SemaphoreSlim semaphore2)
-        {
-            var threads = new List<Thread>();
-            for (int i = 1; i <= 10; i++)
-            {
-                threads.Add(new Thread(() =>
+            Sync s = new();
+            new Thread(() => {
+                for (int i = 0; i < 10; i++)
                 {
-                    try
+                    lock (s)
                     {
-                        semaphore1.Wait();
-                        value = math(value);
-                        Console.WriteLine($"{Thread.CurrentThread.Name} {math.Method.Name}: Результат вычисления: {value}");                        
+                        while (!s.phase)
+                            Monitor.Wait(s);
+
+                        s.x = Math.Cos(s.x);
+                        Console.WriteLine($"{s.x}  ");
+                        s.phase = !s.phase;
+                        Monitor.Pulse(s); 
                     }
-                    finally
-                    {
-                        semaphore2.Release();
-                    }
-                })
+                }
+
+            }).Start();
+            new Thread(() => {
+                for (int i = 0; i < 10; i++)
                 {
-                    Name = $"Поток {i}"
-                });
-            }
-            return threads;
+                    lock (s)
+                    {
+                        while (s.phase)
+                            Monitor.Wait(s);
+
+                        s.x = Math.Acos(s.x);
+                        Console.WriteLine($"{s.x}");
+                        s.phase = !s.phase;
+                        Monitor.Pulse(s);
+                    }
+                }
+
+            }).Start();
         }
     }
+
 }
