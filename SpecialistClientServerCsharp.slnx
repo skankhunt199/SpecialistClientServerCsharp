@@ -4,4 +4,5 @@
   <Project Path="Lab_1_3/Lab_1_3.csproj" Id="3b311a0e-f748-4bfb-8add-f32dc645aec5" />
   <Project Path="Lab_1_4_SocketClientMT/Lab_1_4_SocketClientMT.csproj" Id="1001b84e-88ba-4f5e-b689-8290a584672c" />
   <Project Path="Lab_1_4_SocketServerMT/Lab_1_4_SocketServerMT.csproj" Id="5f718f66-307d-4312-b25f-479c82d45b45" />
+  <Project Path="Lab_1_5/Lab_1_5.csproj" Id="520fd1ce-f65b-4c70-a63c-3e2a2790b5c1" />
 </Solution>
